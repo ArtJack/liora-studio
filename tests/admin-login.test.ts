@@ -92,6 +92,28 @@ test("with ADMIN_SESSION_SECRET unset, even the right code is refused", async ()
   assert.ok(logged.some((line) => line.includes("ADMIN_SESSION_SECRET is not set")), logged.join("\n"));
 });
 
+test("five wrong codes pause sign-in from that address, even for the right code", async () => {
+  const warned: string[] = [];
+  const realWarn = console.warn;
+  console.warn = (...args: unknown[]) => warned.push(args.join(" "));
+  try {
+    resetNextStubs({ headers: { "x-real-ip": "203.0.113.7" } });
+    for (let i = 0; i < 5; i += 1) {
+      assert.deepEqual(await loginAction(null, form(wrongCode())), { error: "Invalid code. Try again." });
+    }
+    assert.deepEqual(await loginAction(null, form(liveCode())), { error: "Too many attempts. Try again in 15 minutes." });
+    assert.deepEqual(nextStubs.setCookies, []);
+
+    resetNextStubs({ headers: { "x-real-ip": "203.0.113.8" } });
+    await assert.rejects(loginAction(null, form(liveCode())), RedirectSignal, "another address still signs in");
+    assert.equal(nextStubs.setCookies.length, 1);
+  } finally {
+    console.warn = realWarn;
+  }
+  assert.ok(warned.some((line) => line.includes("sign-in paused")), "the pause is logged");
+  assert.ok(!warned.some((line) => line.includes("203.0.113")), "the log does not carry the address");
+});
+
 test("sign-out deletes the cookie and goes to the sign-in page", async () => {
   resetNextStubs({ cookies: { admin_session: "anything" } });
   await assert.rejects(logoutAction(), (error) => error instanceof RedirectSignal && error.location === "/admin/login");
