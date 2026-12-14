@@ -10,6 +10,10 @@ export function DeleteProductButton({ id, name }: { id: string; name: string }) 
     if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
 
     const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+    if (res.status === 401) {
+      router.push("/admin/login");
+      return;
+    }
     if (res.ok) {
       router.refresh();
     }

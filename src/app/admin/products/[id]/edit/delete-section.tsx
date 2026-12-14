@@ -12,6 +12,10 @@ export function DeleteSection({ productId, productName }: { productId: string; p
   async function handleDelete() {
     setDeleting(true);
     const res = await fetch(`/api/products/${productId}`, { method: "DELETE" });
+    if (res.status === 401) {
+      router.push("/admin/login");
+      return;
+    }
     if (res.ok) {
       router.push("/admin/products");
       router.refresh();
