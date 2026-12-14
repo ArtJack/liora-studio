@@ -4,11 +4,9 @@ import { notFound } from "next/navigation";
 import { ProductGallery } from "./gallery";
 import { AddToCartButton } from "./add-to-cart";
 import { MysteryBoxPurchase } from "./mystery-box-purchase";
-// import { MakeOfferForm } from "./make-offer-form";
 import Link from "next/link";
 import Image from "next/image";
 import { ProductCard } from "@/components/product-card";
-import { ViewTracker } from "./view-tracker";
 import { getProductPageData, getRelatedProducts } from "@/lib/storefront-data";
 import { prisma } from "@/lib/db";
 import { ReviewSection } from "./reviews";
@@ -45,7 +43,6 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <ViewTracker productId={product.id} />
       <nav className="mb-8 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-muted sm:text-xs">
         <Link href="/" className="hover:text-foreground">Home</Link>
         <span>/</span>
@@ -142,8 +139,6 @@ export default async function ProductPage({ params }: Props) {
             />
           )}
 
-          {/* <MakeOfferForm productId={product.id} listPrice={product.price} /> */}
-
           <div className="mt-8 grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
             <div className="rounded-[24px] border border-border/70 bg-background/25 p-5 text-sm">
               <p className="mb-1 font-medium">Shipping</p>
@@ -168,8 +163,6 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <ReviewSection
-            productId={product.id}
-            productSlug={product.slug}
             reviews={product.reviews.map((review) => ({
               ...review,
               createdAt: review.createdAt.toISOString(),
