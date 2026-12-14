@@ -1,9 +1,12 @@
 "use server";
 
+import { requireAdminAction } from "@/lib/admin/guard";
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
 export async function acceptOffer(id: string) {
+  await requireAdminAction();
+
   await prisma.offer.update({
     where: { id },
     data: { status: "accepted" },
@@ -13,6 +16,8 @@ export async function acceptOffer(id: string) {
 }
 
 export async function rejectOffer(id: string) {
+  await requireAdminAction();
+
   await prisma.offer.update({
     where: { id },
     data: { status: "rejected" },
@@ -22,6 +27,8 @@ export async function rejectOffer(id: string) {
 }
 
 export async function counterOffer(id: string, counterPrice: number, adminNote?: string) {
+  await requireAdminAction();
+
   if (isNaN(counterPrice) || counterPrice <= 0) {
     throw new Error("Counter price must be a positive number");
   }

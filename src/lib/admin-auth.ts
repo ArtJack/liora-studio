@@ -1,50 +1,28 @@
-import { createHmac, timingSafeEqual } from "crypto";
 import { TOTP } from "otpauth";
 
-export const COOKIE_NAME = "admin_session";
+// The admin's sign-in code: TOTP (RFC 6238), 6 digits every 30 seconds, as an
+// authenticator app shows it. The secret is TOTP_SECRET, checked by
+// src/lib/admin/settings.ts before it gets here. There is no fallback: an
+// empty key would make every code computable by anyone.
 
-// TOTP secret - set via TOTP_SECRET env var
-// Generate one with: npx -y otpauth-migration generate
-function getTotpSecret(): string {
-  return process.env.TOTP_SECRET ?? "";
-}
-
-function getTotp(): TOTP {
+function totp(secret: string): TOTP {
   return new TOTP({
     issuer: "LIORA STUDIO",
     label: "Admin",
     algorithm: "SHA1",
     digits: 6,
     period: 30,
-    secret: getTotpSecret(),
+    secret,
   });
 }
 
-/** Verify a 6-digit TOTP code (allows 1 window of drift) */
-export function verifyTotpCode(code: string): boolean {
-  const totp = getTotp();
-  const delta = totp.validate({ token: code, window: 1 });
-  return delta !== null;
+/** True when `code` is the code for `now`, or for one 30-second step either side. */
+export function verifyTotpCode(code: string, secret: string, now: number = Date.now()): boolean {
+  if (!/^\d{6}$/.test(code)) return false;
+  return totp(secret).validate({ token: code, window: 1, timestamp: now }) !== null;
 }
 
-/** Generate the otpauth:// URI for QR code scanning */
-export function getTotpUri(): string {
-  return getTotp().toString();
-}
-
-// Session token management
-function getSessionSecret(): string {
-  return process.env.TOTP_SECRET ?? "fallback";
-}
-
-export function generateToken(): string {
-  return createHmac("sha256", getSessionSecret())
-    .update("admin:authenticated")
-    .digest("hex");
-}
-
-export function validateToken(token: string): boolean {
-  const expected = generateToken();
-  if (token.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(token), Buffer.from(expected));
+/** The otpauth:// URI the setup page shows as a QR code. */
+export function totpUri(secret: string): string {
+  return totp(secret).toString();
 }

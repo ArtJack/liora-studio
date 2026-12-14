@@ -8,8 +8,14 @@ import {
   Eye,
 } from "lucide-react";
 
+// Product views are no longer recorded: the public route that wrote one row
+// per call was removed in the 2026-12 lock-down. The view panels show
+// what was recorded before, and say so, so a stopped count is not read as no
+// traffic.
+const VIEW_TRACKING_OFF = "View tracking is off: these are views recorded before it was turned off.";
+
 export default async function AdminDashboard() {
-  const { products, viewsRaw, todayViews } = await getAdminDashboard();
+  const { products, viewsRaw } = await getAdminDashboard();
 
   const totalProducts = products.length;
   const featuredCount = products.filter((p) => p.featured).length;
@@ -89,10 +95,10 @@ export default async function AdminDashboard() {
     },
     {
       label: "Today's Views",
-      value: todayViews.toLocaleString(),
-      detail: "product page visits",
+      value: "Off",
+      detail: "view tracking is turned off",
       icon: Eye,
-      accent: "text-emerald-600",
+      accent: "text-muted",
     },
   ];
 
@@ -141,6 +147,7 @@ export default async function AdminDashboard() {
               Last 7 days
             </div>
           </div>
+          <p className="mt-3 text-xs text-muted">{VIEW_TRACKING_OFF}</p>
 
           <div className="mt-8 flex items-end gap-2 sm:gap-3" style={{ height: "160px" }}>
             {dayCounts.map((count, i) => (
@@ -207,6 +214,7 @@ export default async function AdminDashboard() {
         <div className="surface-panel rounded-[28px] p-5 sm:rounded-[32px] sm:p-8">
           <p className="text-xs uppercase tracking-[0.22em] text-muted">Most Viewed Products</p>
           <h2 className="font-display mt-2 text-2xl text-foreground sm:mt-3 sm:text-3xl">Top 5 this week</h2>
+          <p className="mt-2 text-xs text-muted">{VIEW_TRACKING_OFF}</p>
           <div className="mt-6 space-y-4">
             {topProducts.map((item, i) => (
               <div

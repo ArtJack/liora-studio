@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { COOKIE_NAME, validateToken } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, checkAdminSession } from "@/lib/admin/guard";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -10,9 +10,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Check auth for all /admin/* routes
-  const token = request.cookies.get(COOKIE_NAME)?.value;
-  if (!token || !validateToken(token)) {
+  // Check auth for all /admin/* routes. Server Actions and /api routes check
+  // for themselves: this matcher does not cover them.
+  if (!checkAdminSession(request.cookies.get(ADMIN_COOKIE)?.value).ok) {
     const loginUrl = new URL("/admin/login", request.url);
     return NextResponse.redirect(loginUrl);
   }

@@ -1,11 +1,15 @@
+import { adminDenial } from "@/lib/admin/guard";
 import { prisma } from "@/lib/db";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = adminDenial(request);
+  if (denied) return denied;
+
   const { id } = await params;
 
   const product = await prisma.product.findUnique({ where: { id } });

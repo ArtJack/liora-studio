@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdminAction } from "@/lib/admin/guard";
 import { prisma } from "@/lib/db";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
@@ -66,6 +67,8 @@ function revalidateAll() {
 }
 
 export async function createProduct(formData: FormData) {
+  await requireAdminAction();
+
   const data = validateProduct(formData);
   const slug = slugify(data.name) + "-" + Date.now().toString(36);
 
@@ -95,6 +98,8 @@ export async function createProduct(formData: FormData) {
 }
 
 export async function updateProduct(id: string, formData: FormData) {
+  await requireAdminAction();
+
   const data = validateProduct(formData);
 
   await prisma.productImage.deleteMany({ where: { productId: id } });
