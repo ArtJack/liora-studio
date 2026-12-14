@@ -1,9 +1,25 @@
-import { getTotpUri } from "@/lib/admin-auth";
+// Rendered per request, behind the proxy: a static build would write the TOTP
+// secret into the deployment's prerendered HTML.
+export const dynamic = "force-dynamic";
+
+import { totpUri } from "@/lib/admin-auth";
+import { totpSecret } from "@/lib/admin/settings";
 import Image from "next/image";
 import * as QRCode from "qrcode";
 
 export default async function SetupPage() {
-  const uri = getTotpUri();
+  const secret = totpSecret();
+  if (!secret.ok) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <p className="max-w-sm text-center text-sm text-muted">
+          Two-factor sign-in is not configured: {secret.problem}.
+        </p>
+      </div>
+    );
+  }
+
+  const uri = totpUri(secret.value);
   const qrDataUrl = await QRCode.toDataURL(uri, {
     width: 256,
     margin: 2,
